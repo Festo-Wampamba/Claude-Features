@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1796895255156,
+  "lastUpdated": 1796896146616,
   "skills": [
     {
       "skillId": "docs",
@@ -91,14 +91,6 @@
       "description": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx) or Word templates (.dotx). Triggers include: any mention of Microsoft Word Documents, such as 'Word doc', 'word document', '.docx', '.dotx', 'microsoft doc'. Also use when extracting or reorganizing content from .docx or .dotx files, inserting or replacing images in documents, find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document. If the user asks for a deliverable as a Word or .docx file (to download, email or print), use this skill. However, if they ask for a document, page, report, memo, or notes WITHOUT naming a file format and the session offers Claude's own dedicated document or page skill or connector, use that instead, even if they will email or print it. Do NOT use for PDFs, spreadsheets, Google Docs, or coding unrelated to document generation.",
       "source": "anthropic",
       "updatedAt": "2026-12-05T00:00:20.033540Z"
-    },
-    {
-      "skillId": "skill_01R7K19gjH86Q4EoWV3tvXF1",
-      "name": "pacific-events-captions",
-      "description": "Write YouTube titles, descriptions, Shorts captions, blog drafts, hashtags, tagging lists and social-team hand-off notes for Pacific Events (pacificevents.ug) event content.",
-      "source": "plugin",
-      "updatedAt": "2026-09-23T14:47:03.724686Z",
-      "backingPluginId": "plugin_015QRVoKNmGcH8CYC2bVkyVP"
     }
   ]
 }
