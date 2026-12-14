@@ -5,7 +5,7 @@ import { color, ratio } from './colors.mjs';
 import { imageProblem } from './host-fetch.mjs';
 import { controlOf, isTooLarge, linkProblem, lint, ownLinkProblem, tapOf, walk } from './node.mjs';
 import { wordsOf } from './paint.mjs';
-import { DAY } from './dates.mjs';
+import { DAY, dueAtAnotherHour, namesDoses, sharesSubstance } from './dates.mjs';
 import { designFacts, designProblems, weakTextLine } from './design.mjs';
 import { spokenProblems } from './spoken.mjs';
 import { brokenLines, faintWords, marginOf } from './broken.mjs';
@@ -307,7 +307,8 @@ class Drawing {
       ...(v.ahead > 91 * DAY || v.hasOldData
         ? []
         : wrongLines(m, this.only ? Date.now() + v.ahead : v.shownAt, v.replyTexts.long, v.ahead > 0, v.replyTexts.short, isFirst ? v.askedTimes : [])),
-      ...(isFirst ? [...ownSums(code), ...timerClocks(this.tree, Date.now(), code)] : []),
+      ...(namesDoses(v.input.prompt ?? '') && !/keep doses due/.test(v.input.prompt) ? dueAtAnotherHour(this.tree, this.only ? Date.now() + v.ahead : v.shownAt) : []),
+      ...(isFirst ? [...sharesSubstance(v.input.prompt ?? ''), ...ownSums(code), ...timerClocks(this.tree, Date.now(), code)] : []),
       ...(this.tapped && old ? stillDots(m, old) : []),
     ];
     for (const p of all) this.noteBug(p);

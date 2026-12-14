@@ -273,7 +273,7 @@ export function wrongLines(layout, now, sources = [], isLater = false, items = n
   for (const a of asked) {
     const off = shown.some(s => s.at === a.at)
       ? undefined
-      : shown.find(s => [offset, -offset].some(o => (((s.at - a.at - o) % 1440) + 1440) % 1440 === 0));
+      : shown.find(s => !asked.some(b => b.at === s.at) && [offset, -offset].some(o => (((s.at - a.at - o) % 1440) + 1440) % 1440 === 0));
     if (off)
       add(
         'W17',

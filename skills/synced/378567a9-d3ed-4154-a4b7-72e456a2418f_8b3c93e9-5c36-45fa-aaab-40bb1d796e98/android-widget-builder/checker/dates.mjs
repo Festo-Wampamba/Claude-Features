@@ -110,6 +110,34 @@ export const MANY =
   ONE_MANY = new RegExp('(?:^|[·•|(] ?)1 ' + MANY + '\\b', 'i'),
   ONLY_MANY = new RegExp('^' + MANY + '(?: (?:left|to go|ago|away|in a row|today|this week|done|logged))?$', 'i');
 
+export const namesDoses = text => /\b((medicine|medication|pill|vitamin|supplement|prescription|painkiller|caplet|capsule)s?|paracetamol|acetaminophen|ibuprofen|tablets|meds|doses|dose(?! of)|insulin)\b/i.test(text);
+
+const MIXED = /\b(nyquil|dayquil|lemsip|theraflu|excedrin|percocet|vicodin|norco|co-?codamol|beechams|midol|tylenol pm|(mucinex|sudafed|robitussin|benylin|tylenol)( fast-max| max| pe| severe| 4)* (cold|flu|sinus))\b/g;
+
+export function sharesSubstance(prompt) {
+  const named = prompt.toLowerCase().replace(/\([^)]*\)/g, ''),
+    products = new Set(named.match(MIXED)).size + /\b(paracetamol|acetaminophen|tylenol|panadol|calpol)\b/.test(named.replace(MIXED, ''));
+  return products < 2 || /one shared count/i.test(prompt) ? [] : [{ id: 'W24', amount: 1, text: 'the request names 2 products with acetaminophen (paracetamol). They share 1 count and the lower maximum, never 1 each, and the widget says so: texts/doses.md. Make it so (if only 1 product has it, change nothing), then add "one shared count" to "prompt"' }];
+}
+
+export function dueAtAnotherHour(tree, now) {
+  const minute = new Date(now).getHours() * 60 + new Date(now).getMinutes(),
+    found = [];
+  const unpaired = node => {
+    const texts = node.type === 'Text' ? [node.text.trim()] : node.children.flatMap(unpaired),
+      [time, ...more] = texts.flatMap(text => (/^(due( now)?\W+)?[\d:]+\s?([ap]\.?m?\.?)?$/i.test(text) ? clockTimesIn(text) : [])),
+      isNow = texts.some(text => /^due now\b/i.test(text));
+    if (!time || !(isNow || texts.some(text => /^due( ·|$)/i.test(text)))) return texts;
+    const isOff = at => (ahead => ahead < -180 || (isNow && ahead > 60))(((at - minute + 2160) % 1440) - 720),
+      halves = /^(\d|1[0-2]):\d\d$/.test(time.said) ? [time.at, time.at + 720] : [time.at];
+    if (texts.length <= 3 && !more.length && !texts.some(text => /^(last|next|then|later|until|by)\b/i.test(text)) && halves.every(isOff))
+      found.push({ id: 'W23', amount: 1, text: '"Due now" stands at the dose of ' + time.said + ', hours from the clock. Before its time a dose is next or later. From 1 hour after it, it says "Not logged". Read texts/doses.md. If the person asked to keep a dose due, add "keep doses due" to "prompt"' });
+    return texts.map(() => '');
+  };
+  unpaired(tree);
+  return found.slice(0, 1);
+}
+
 export function clockTimesIn(text, isRequest = false) {
   const out = [],
     zoned = end =>

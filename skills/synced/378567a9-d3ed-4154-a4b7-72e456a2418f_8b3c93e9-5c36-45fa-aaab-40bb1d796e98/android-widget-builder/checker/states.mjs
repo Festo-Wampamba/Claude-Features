@@ -4,6 +4,7 @@ import { nthText } from './input.mjs';
 import { lint, tapOf, walk } from './node.mjs';
 import { Runtime } from './runtime.mjs';
 import { laterDays } from './words.mjs';
+import { isHit } from './connectors.mjs';
 import { cronOf, emptied } from './updates.mjs';
 import { render } from './render.mjs';
 
@@ -85,10 +86,26 @@ export async function drawConnectorStates(v) {
     }
   }
   gate.isBare = false;
-  if (!gate.leavesListsOut) return;
+  if (!gate.leavesListsOut && !gate.isMicrosoft) return;
   const load = findsNothing => ((gate.findsNothing = findsNothing), v.runLoad().catch(error => error));
   await load(null);
   for (const [at, tool] of gate.searches.entries()) {
+    if (gate.isMicrosoft) {
+      const isGone = !/^outlook|message/.test(tool) && /^Error\b/.test((await load({ at, blocks: () => [{ truncated: false }, { totalResultCount: 0 }] }))?.message);
+      for (const [result, blocks] of [
+        !isGone && ['an empty text', () => []],
+        !isGone && /^outlook|^sharepoint.*search/.test(tool) && ['only a note in words', () => ['Note: dates with no offset were read as UTC.']],
+        !isGone && ['1 object', all => (all.some(block => block?.totalResultCount) ? all : all.filter(isHit).slice(0, 1))],
+        ['the objects and then one with totalResultCount', all => [...all.filter(isHit), { totalResultCount: all.filter(isHit).length }]],
+      ].filter(Boolean)) {
+        if (v.hasFaults) break;
+        const state = await load({ at, blocks }),
+          found = ' when ' + tool + ' sends ' + result;
+        if (!(state instanceof Error)) render(v, state, found);
+        else v.report.add('load', state.message + '. The person would see a failed load: parse the lines of text that begin with {, leave out the page mark, and take no row for an empty list', { state: found });
+      }
+      continue;
+    }
     if (v.hasFaults || (await load({ at, keepsLists: true })) instanceof Error) continue;
     const state = await load({ at, keepsLists: false }),
       found = ' when ' + tool + ' finds nothing and leaves its list out';

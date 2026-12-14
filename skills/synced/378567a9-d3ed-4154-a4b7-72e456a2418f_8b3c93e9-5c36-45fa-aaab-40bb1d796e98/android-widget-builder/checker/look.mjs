@@ -7,6 +7,7 @@ import { CELLS } from './sizes.mjs';
 import { MARGINS, ROOM } from './limits.mjs';
 import { DESIGN, LINE_LIMITS } from './design-layout.mjs';
 import { SYSTEM } from './system.mjs';
+import { namesDoses } from './dates.mjs';
 import { SAID, colorsFor, craftFor, isSilent, kitFor, pickDirection, said, sparksFor, toolsFor, wordsIn } from './pick.mjs';
 import { ASKS_FIRST } from './config.mjs';
 import { Gate } from './connectors.mjs';
@@ -33,6 +34,7 @@ const TOOLKIT = text('toolkit');
 const REFUSED = text('refused');
 
 const EXAMPLES = text('examples');
+const DOSES = text('doses');
 
 const DATES = text('dates');
 
@@ -245,6 +247,7 @@ export function lookText(value) {
       DIRECTIONS,
       DATA_SHAPES,
       build ? EXAMPLES.split('\n').at(-1).replace('Take the build from it', 'THE EXAMPLE. Take the build from it') : EXAMPLES,
+      build === 'meds' || (build !== 'digest' && namesDoses(said(value.core))) ? DOSES : '',
       STATES,
       manner && build !== 'digest' ? PICTURE : '',
       DATES,

@@ -27,9 +27,10 @@ export function refusal(url, hosts) {
 const REDDIT = ['redd.it', 'reddit-image.s3.us-east-1.amazonaws.com', 'reddit.com', 'redditgifts.com', 'redditinc.com', 'redditmedia.com', 'redditspace.com', 'redditstatic.com', 'meme-api.com'];
 
 export function usesReddit({ hosts, code }, task) {
-  const inCode = [...unescape(String(code)).matchAll(/\/\/([\w.-]+)/g)].map(found => found[1]);
-  const names = [hosts ?? [], inCode].flat().map(name => String(name).toLowerCase().replace(/\.+$/, ''));
-  return names.some(name => REDDIT.some(own => name === own || name.endsWith('.' + own))) || /(?<![\p{L}\d_/])((sub)?reddits?(?!\p{L})|\/?r\/(?!min\b)\w\w)/iu.test(task ?? '');
+  const inCode = [...unescape(String(code)).matchAll(/\/\/([\w.-]+)/g)].map(found => found[1]),
+    words = unescape(task ?? '');
+  const names = [hosts ?? [], inCode, words.match(/[\w.-]+/g) ?? []].flat().map(name => String(name).toLowerCase().replace(/\.+$/, ''));
+  return names.some(name => REDDIT.some(own => name === own || name.endsWith('.' + own))) || /reddit(?!o(?!r)|i(?![ins])|ual|ch)/i.test(words) || /(?<![\p{Script=Latin}\d_/])(?<!:(?=\/))\/?r\/(?!min\b)\w\w/u.test((task ?? '').replace(/%2F/gi, '/').replace(/%3A/gi, ':'));
 }
 
 const PLAIN_NAME = String.raw`(METHOD|OVERRIDE|VERB(?![A-Z]))[A-Z_-]{0,24}[^A-Z=:&;?]*[=:]`,
