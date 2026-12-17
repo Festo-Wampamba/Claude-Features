@@ -61,6 +61,12 @@ New feature: /office-hours → /autoplan → [build] → /review → /qa → /cs
 
 ## Global Design Skill Stack
 
+### Awwwards (auto-trigger — MANDATORY)
+Automatically invoke `skill: "awwwards"` (no need for the user to ask) BEFORE designing, building, restyling, reviewing or scoring any website or web frontend: landing pages, portfolios, marketing/brand/launch sites, page layouts, hero sections, scroll/motion/WebGL experiences, or "make it look premium" requests. It sets the bar (Design 40 / Usability 30 / Creativity 20 / Content 10) and the 8-phase method; load only the `references/` files the current phase needs.
+- Skip it for pure backend, non-visual scripts, and small UI tweaks inside an existing component (one button, one color) unless the user asks for Awwwards level.
+- For reviews of a live site, run its `references/15-audit.md` in a real browser — measure, don't guess.
+- Installed at `~/.claude/skills/awwwards` (git checkout). Update: `git -C ~/.claude/skills/awwwards pull --ff-only`.
+
 When the task involves UI, UX, frontend polish, web layout, motion, typography, spacing, design critique, or visual quality:
 - Use **Impeccable** for structured design workflows, audits, polish, critique, layout, animation, responsiveness, and finishing passes. Invoke via `skill: "impeccable"`.
 - Use **Emil Kowalski's skill** (`skill: "emil-design-eng"`) for interaction feel, motion quality, design sensitivity, and UI craft.
@@ -77,9 +83,11 @@ When the task involves UI, UX, frontend polish, web layout, motion, typography, 
 - Use **output-skill** (`skill: "output-skill"`) to enforce complete untruncated code generation.
 
 ### Preferred workflow order
-1. **Taste Skill** early — set visual direction, avoid generic output
-2. **Emil Kowalski / animation-vocabulary** — during implementation and motion refinement
-3. **Impeccable** — critique, audit, polish, harden before shipping
+1. **Awwwards** first — concept, signature moment, scoring targets (phases 0–2)
+2. **Taste Skill** early — set visual direction, avoid generic output
+3. **Emil Kowalski / animation-vocabulary** — during implementation and motion refinement
+4. **Impeccable** — critique, audit, polish, harden before shipping
+5. **Awwwards** last — self-score and real-browser audit (phase 6) before calling it done
 
 Do not apply all skills simultaneously to the same component. Use the minimum skill that matches the task.
 
